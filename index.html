@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UML - Diagramme de Cas d'Utilisation | M. BERKANE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .font-arabic { font-family: 'Noto Naskh Arabic', serif; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #c084fc; border-radius: 4px; }
+        .tab-active { border-left: 4px solid #a855f7; background-color: #f3e8ff; color: #7e22ce; font-weight: bold; }
+        .hero-gradient { background: linear-gradient(135deg, #4c1d95 0%, #7e22ce 100%); }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex text-slate-800">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="bg-slate-900 text-white w-72 flex-shrink-0 flex flex-col h-full absolute md:relative z-30 transition-transform duration-300 -translate-x-full md:translate-x-0 shadow-2xl">
+        <div class="p-6 border-b border-slate-700 bg-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="bg-purple-600 p-2 rounded-lg font-bold text-xl text-white shadow-lg"><i data-lucide="users"></i></div>
+                <div>
+                    <h1 class="font-bold text-base leading-tight">Master Use Case</h1>
+                    <span class="text-[10px] uppercase text-purple-300 font-bold tracking-widest">Focus Diagramme</span>
+                </div>
+            </div>
+        </div>
+        
+        <nav id="nav-container" class="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+            <button onclick="loadModule('intro')" id="btn-intro" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:bg-slate-800 hover:text-white text-left">
+                <i data-lucide="book-open" size="18"></i> <span>Acteurs & Concepts</span>
+            </button>
+            <button onclick="loadModule('relations')" id="btn-relations" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:bg-slate-800 hover:text-white text-left">
+                <i data-lucide="git-merge" size="18"></i> <span>Relations Avancées</span>
+            </button>
+            <button onclick="loadModule('scenario')" id="btn-scenario" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:bg-slate-800 hover:text-white text-left">
+                <i data-lucide="file-text" size="18"></i> <span>Scénario Textuel</span>
+            </button>
+            
+            <div class="pt-4 mt-2 border-t border-slate-700 px-3 uppercase text-[10px] font-bold text-purple-400">Pratique Intensive</div>
+            <button onclick="loadModule('exercices')" id="btn-exercises" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-slate-400 hover:bg-slate-800 hover:text-white text-left">
+                <i data-lucide="dumbbell" size="18" class="text-pink-400"></i> 
+                <div>
+                    <div>20 Exercices d'App</div>
+                    <div class="text-[10px] opacity-60">Énoncés & Solutions</div>
+                </div>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-700 bg-slate-800">
+            <button onclick="showPortfolio()" id="btn-portfolio" class="w-full flex items-center gap-3 p-3 rounded-xl transition-all hover:bg-purple-600 group bg-slate-900 text-slate-200 shadow-inner border border-slate-700">
+                <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm shadow-md group-hover:bg-white group-hover:text-purple-600 transition-colors">HB</div>
+                <div class="text-left">
+                    <div class="font-bold text-sm text-white">M. BERKANE</div>
+                    <div class="text-[10px] text-purple-300 uppercase tracking-widest">Profil & CV</div>
+                </div>
+                <i data-lucide="chevron-right" class="ml-auto w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col h-full relative min-w-0 bg-slate-50">
+        <header class="bg-white/90 backdrop-blur-md sticky top-0 z-20 border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="p-2 md:hidden text-slate-600"><i data-lucide="menu"></i></button>
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-bold text-purple-600 uppercase tracking-widest">Spécialité : BTS BDD 2026</span>
+                    <h2 id="current-page-title" class="font-bold text-slate-800 text-lg leading-tight">Le Diagramme de Cas d'Utilisation</h2>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                <i data-lucide="target" size="14" class="text-purple-500"></i> Conception Détaillée
+            </div>
+        </header>
+
+        <div id="content-area" class="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
+            <!-- Content Injected Here -->
+        </div>
+    </main>
+
+    <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-20 hidden md:hidden"></div>
+
+    <script>
+        // --- DONNÉES DU FORMATEUR ---
+        const instructor = {
+            name: "Ahmed Haithem BERKANE",
+            title: "Professeur Spécialisé & Ingénieur Pédagogue",
+            bio: "Ingénieur Pédagogue expert en génie logiciel. Responsable de l'encadrement technique au sein de l'INSFP Belazzoug Athman BBA01. Je m'efforce de transformer des concepts techniques complexes en parcours d'apprentissage fluides et accessibles.",
+            email: "haithem-berkane@outlook.fr",
+            whatsapp: "+213 699 10 25 23",
+            location: "Bordj Bou Arréridj, Algérie",
+            experience: [
+                { role: "Chargé de l'Ingénierie Pédagogique", company: "Direction de la Formation Pro", date: "2021 - Présent", desc: "Expertise en curricula et normalisation pédagogique nationale. Conception de supports didactiques pour les filières IT." },
+                { role: "Chef de Service (Planification)", company: "CFPA / INSFP", date: "2020 - 2021", desc: "Supervision des flux de formation, organisation pédagogique et digitalisation." },
+                { role: "Responsable Planification", company: "Condor Academy", date: "2019", desc: "Gestion des cycles de formation technique d'excellence." },
+                { role: "Enseignant Universitaire", company: "Université BBA", date: "2014 - 2020", desc: "Titulaire des modules UML, Algorithmique, Structures de données." }
+            ],
+            education: "Master Réseaux et Multimédia (2013) - Université BBA"
+        };
+
+        // --- DONNÉES DES 20 EXERCICES ---
+        const exercicesData = [
+            { id: 1, q: "Distributeur GAB", p: "Le client retire de l'argent et consulte son solde. Le système exige un code PIN pour chaque opération. Le technicien recharge les billets.", dz: "الكليون يخرج دراهم ويشوف السولد، ولازم يدير الكود باش يقدر. التكنيسيان يعمر الماشينة بالسوارد.", s: "Acteurs: Client (Principal), Technicien (Principal). Cas: Retirer (include S'authentifier), Consulter (include S'authentifier), Recharger Billets." },
+            { id: 2, q: "Bibliothèque", p: "L'adhérent emprunte un livre. L'emprunt nécessite la vérification de la carte. S'il y a un retard, une amende est calculée.", dz: "المشترك يسلف كتاب، لازم يوري الكارطة تاعو. اذا رجع الكتاب روطار، يخلص بروسي (Option).", s: "Emprunter Livre (include Vérifier Carte). Calculer Amende (extend Retourner Livre)." },
+            { id: 3, q: "E-Commerce", p: "L'internaute passe commande. Il peut choisir de demander une facture. Le paiement s'effectue par carte avec une passerelle externe.", dz: "تشري من الانترنيت. تقدر تطلب الفاكتورة (اذا حبيت). الخلاص يكون بالكارطة في بنكة وحدة أخرى.", s: "Acteurs: Internaute, PasserellePaiement (Secondaire). Commander. Demander Facture (extend Commander). Payer (include Commander) relié à la Passerelle." },
+            { id: 4, q: "Cabinet Médical", p: "Le patient prend RDV. La secrétaire gère le planning. Le médecin consulte le dossier médical du patient.", dz: "المريض يحكم رونديفو، السيكريتيرة تنظم الوقت. الطبيب يشوف الدوسي تاع المريض.", s: "Patient -> Prendre RDV. Secrétaire -> Gérer Planning. Médecin -> Consulter Dossier." },
+            { id: 5, q: "Aéroport", p: "Le passager enregistre ses bagages. Le système de sécurité vérifie systématiquement l'identité du passager.", dz: "المسافر يسجل الباغاج تاعو. البوليس يفييريفيو الكارطة تاعو دايما.", s: "Passager -> Enregistrer Bagages (include Vérifier Identité)." },
+            { id: 6, q: "Auto-école", p: "Le candidat réserve une leçon de conduite. Il peut demander une leçon sur simulateur en option. Le moniteur valide la leçon.", dz: "الطالب ييريزيرفي حصة سياقة، ويقدر يطلب يسوق في السيميلاتور (اوبسيون). المونيتور يفاليدي الحصة.", s: "Candidat -> Réserver Leçon. Leçon Simulateur (extend Réserver Leçon). Moniteur -> Valider Leçon." },
+            { id: 7, q: "Restaurant", p: "Le client passe commande. Le serveur saisit la commande qui est envoyée au cuisinier.", dz: "الكليون يطلب المكلة. السيرفور يكتب الطلبية ويبعثها للكوزينيي.", s: "Client -> Commander. Serveur -> Saisir Commande. Cuisinier -> Recevoir Commande." },
+            { id: 8, q: "Hôtel", p: "Le client réserve une chambre. Lors du Check-in, il peut ajouter l'option 'Petit-déjeuner'.", dz: "الكليون يحكم شومبرا. كي يجي يدخل، يقدر يزيد الفطور تاع الصباح (اوبسيون).", s: "Réserver Chambre. Ajouter Petit-dej (extend Faire Check-in)." },
+            { id: 9, q: "Location de Voiture", p: "Le client loue un véhicule. Il peut souscrire à une assurance tous risques. L'employé établit le contrat.", dz: "الكليون يكري طوموبيل. يقدر يزيد لاسيرونس. الخدام يكتب الكونطرا.", s: "Louer Véhicule. Souscrire Assurance (extend Louer Véhicule). Employé -> Etablir Contrat." },
+            { id: 10, q: "Parking Automatique", p: "Le conducteur prend un ticket pour entrer. Pour sortir, il doit insérer le ticket payé.", dz: "الشيفور يجبد التيكي باش يدخل. باش يخرج لازم يخلص التيكي ويدخلو في الماشينة.", s: "Conducteur -> Entrer (include Prendre Ticket), Sortir (include Vérifier Paiement)." },
+            { id: 11, q: "Réseau Social", p: "L'utilisateur publie un statut. Il peut taguer des amis dans son statut (optionnel).", dz: "المستعمل يبييبليي ستاتي. يقدر يطاغي صحابو (اذا حب).", s: "Publier Statut. Taguer Amis (extend Publier Statut)." },
+            { id: 12, q: "Inscription Université", p: "L'étudiant s'inscrit en ligne. L'administration valide l'inscription uniquement si les frais sont payés.", dz: "الطالب يسجل في السيت. الادارة تفاليدي الدوسي غير كي يخلص السوارد.", s: "S'inscrire. Valider Inscription (include Vérifier Paiement)." },
+            { id: 13, q: "Vidéo Surveillance", p: "L'agent surveille les caméras. Si une anomalie est détectée, le système enregistre une vidéo.", dz: "العساس يعس الكاميرات. اذا كاين حركة بيزار، السيستيم يسجل فيديو.", s: "Agent -> Surveiller. Enregistrer Vidéo (extend Surveiller [condition: anomalie])." },
+            { id: 14, q: "Pharmacie", p: "Le pharmacien vend des médicaments. Si c'est un médicament sur ordonnance, il doit vérifier la prescription.", dz: "الفرماسيان يبيع الدوا. اذا كان دوا تاع طبيب، لازم يفييريفيي لوردونونس.", s: "Vendre Médicament. Vérifier Ordonnance (extend Vendre Médicament [cond: sur ordonnance])." },
+            { id: 15, q: "Application Bancaire", p: "L'utilisateur fait un virement. Le système envoie un code SMS de confirmation obligatoirement pour valider.", dz: "تبعث سوارد من التيليفون. السيستيم يبعثلك كود في الـ SMS باش تفاليدي (بالسيف).", s: "Faire Virement (include Envoyer Code SMS)." },
+            { id: 16, q: "Laverie", p: "Le client dépose son linge. Il peut demander un nettoyage à sec. L'employé lance les machines.", dz: "الكليون يحط القش. يقدر يطلب غسيل ناشف (Nettoyage à sec). الخدام يشعل الماشينات.", s: "Déposer Linge. Nettoyage à Sec (extend Déposer Linge). Employé -> Lancer Machine." },
+            { id: 17, q: "Salle de Sport", p: "Le membre badge pour entrer. Le système vérifie la validité de l'abonnement.", dz: "المشترك يفوت البادج باش يدخل. السيستيم يشوف اذا لابونمو تاعو مزال يمشي.", s: "Membre -> Badger Accès (include Vérifier Abonnement)." },
+            { id: 18, q: "Caisse Supermarché", p: "Le caissier scanne les articles. Le client paie. Si le client a une carte de fidélité, il gagne des points.", dz: "الكيسي يسيباني السلعة، والكليون يخلص. اذا الكليون عندو كارطة فيديلتي، يدي لي بوان.", s: "Caissier -> Scanner Articles. Gagner Points (extend Payer [cond: possède carte])." },
+            { id: 19, q: "Gestion de Stock", p: "Le magasinier ajoute des produits. Si le stock est trop bas, le système envoie une alerte au gérant.", dz: "الخدام يزيد السلعة. اذا السلعة قريب تخلاص، السيستيم يبعث ميساج للـ جيرو.", s: "Magasinier -> Ajouter Produit. Alerter Gérant (extend Ajouter Produit [cond: stock bas])." },
+            { id: 20, q: "Gestion des utilisateurs", p: "Un administrateur peut gérer les comptes. Un super-administrateur peut faire la même chose, plus configurer le serveur.", dz: "كاين أدمين يجيري الحسابات. وكاين سوبر-أدمين يقدر يدير واش يدير العادي، ويزيد يريقل السيرفور.", s: "Acteurs: Admin, SuperAdmin. Héritage : SuperAdmin hérite de Admin. Cas: Gérer Comptes (Admin), Configurer Serveur (SuperAdmin)." }
+        ];
+
+        // --- SECTIONS DE COURS ---
+        const sections = {
+            intro: `
+                <div class="hero-gradient p-10 rounded-3xl text-white mb-10 shadow-xl relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/circuit-board.png')]"></div>
+                    <h2 class="text-3xl font-black mb-4 relative z-10">L'Analyse des Besoins (Use Case)</h2>
+                    <p class="text-purple-100 text-lg relative z-10 leading-relaxed max-w-2xl">
+                        C'est la première étape d'un projet logiciel. Il représente la vue externe du système et définit le <strong>périmètre fonctionnel</strong>. Il répond à la question : <em>"Que doit faire le système et pour qui ?"</em>.
+                    </p>
+                    <div class="mt-6 bg-white/10 p-4 rounded-2xl font-arabic text-right text-sm leading-loose border border-white/20 relative z-10" dir="rtl">
+                        <strong>بالدارجة:</strong> هاد الديغرام هو الصح باش تفهم واش باغي الكليون. يوضح واش يقدر يدير المستعمل (مثلا: يخرج دراهم) بلا ما نهدروا على الكود لداخل.
+                    </div>
+                </div>
+
+                <div class="mb-8 border-b border-slate-200 pb-4">
+                    <h3 class="text-2xl font-black text-slate-800">1. Les Éléments de Base (Dessins et Détails)</h3>
+                    <p class="text-slate-500 text-sm mt-1">Les briques fondamentales pour construire votre diagramme.</p>
+                </div>
+
+                <div class="space-y-8 mb-10">
+                    <!-- ACTEUR -->
+                    <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-8 items-center hover:border-purple-300 transition">
+                        <div class="w-40 h-40 bg-purple-50 rounded-2xl flex flex-col items-center justify-center flex-shrink-0 border border-purple-100">
+                            <svg width="60" height="90" viewBox="0 0 40 60" class="stroke-purple-700 fill-none stroke-2">
+                                <circle cx="20" cy="10" r="8"/>
+                                <line x1="20" y1="18" x2="20" y2="40"/>
+                                <line x1="5" y1="25" x2="35" y2="25"/>
+                                <line x1="20" y1="40" x2="5" y2="55"/>
+                                <line x1="20" y1="40" x2="35" y2="55"/>
+                            </svg>
+                            <span class="text-xs font-bold text-purple-800 mt-2">Nom_Acteur</span>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-xl font-black text-slate-800 mb-2">L'Acteur (Actor)</h4>
+                            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                                Il représente un <strong>rôle</strong> joué par une entité externe qui interagit directement avec le système. Il est toujours dessiné sous forme de "bonhomme bâton", même s'il s'agit d'une machine, d'un serveur ou du temps. 
+                                <br><br>
+                                <span class="text-indigo-600 font-bold">Acteur Principal :</span> Déclenche l'action (Ex: Le Client).<br>
+                                <span class="text-pink-600 font-bold">Acteur Secondaire :</span> Sollicité par le système pour l'aider (Ex: La Banque).
+                            </p>
+                            <div class="font-arabic text-right text-xs text-purple-700 bg-purple-50 p-4 rounded-xl leading-relaxed font-bold" dir="rtl">
+                                شكون يدير الخدمة؟ هو البنادم ولا الماشينة لي تستعمل السيستيم. دايما نرسموه "bonhomme" ونكتبو اسمو تحتو. الرئيسي هو لي يبدا الخدمة، والثانوي هو لي يعاون السيستيم.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACTION / USE CASE -->
+                    <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-8 items-center hover:border-blue-300 transition">
+                        <div class="w-40 h-40 bg-blue-50 rounded-2xl flex items-center justify-center flex-shrink-0 border border-blue-100 p-4">
+                            <svg width="100%" height="80" viewBox="0 0 120 60">
+                                <ellipse cx="60" cy="30" rx="55" ry="25" fill="white" stroke="#2563eb" stroke-width="2"/>
+                                <text x="60" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">Verbe à l'infinitif</text>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-xl font-black text-slate-800 mb-2">L'Action (Le Cas d'Utilisation)</h4>
+                            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                                C'est une fonctionnalité complète qui apporte une valeur ajoutée à l'acteur. Elle est représentée par une ellipse (ovale). <strong>Règle d'or :</strong> Le nom du cas doit TOUJOURS être exprimé par un verbe à l'infinitif suivi d'un complément (Ex: "Retirer de l'argent", "Imprimer un reçu").
+                            </p>
+                            <div class="font-arabic text-right text-xs text-blue-700 bg-blue-50 p-4 rounded-xl leading-relaxed font-bold" dir="rtl">
+                                واش هي الخدمة؟ هو الفعل لي يديرو السيستيم. نرسموه في شكل بيضوي، ولازم دايما نكتبوه بفعل ماشي باسم (مثلا نكتبو: "سحب الأموال" ماشي "السحب").
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ASSOCIATION -->
+                    <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-8 items-center hover:border-slate-400 transition">
+                        <div class="w-40 h-40 bg-slate-50 rounded-2xl flex flex-col items-center justify-center flex-shrink-0 border border-slate-200 p-2">
+                             <svg width="120" height="80" viewBox="0 0 120 80">
+                                <!-- Actor -->
+                                <circle cx="20" cy="20" r="6" fill="none" stroke="#334155" stroke-width="2"/>
+                                <line x1="20" y1="26" x2="20" y2="50" stroke="#334155" stroke-width="2"/>
+                                <line x1="5" y1="35" x2="35" y2="35" stroke="#334155" stroke-width="2"/>
+                                <line x1="20" y1="50" x2="10" y2="70" stroke="#334155" stroke-width="2"/>
+                                <line x1="20" y1="50" x2="30" y2="70" stroke="#334155" stroke-width="2"/>
+                                <!-- Use case -->
+                                <ellipse cx="90" cy="40" rx="25" ry="15" fill="white" stroke="#334155" stroke-width="2"/>
+                                <!-- Association Line -->
+                                <line x1="35" y1="40" x2="65" y2="40" stroke="#334155" stroke-width="2"/>
+                            </svg>
+                            <span class="text-[10px] font-bold text-slate-500 mt-2">L'Association</span>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-xl font-black text-slate-800 mb-2">L'Association (Le lien de communication)</h4>
+                            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                                C'est le trait continu qui relie un acteur à un cas d'utilisation. Il signifie simplement "Cet acteur participe à ce cas". Il n'y a <strong>pas de flèche</strong> (sauf dans des cas très spécifiques pour montrer qui initie l'action, mais un simple trait suffit).
+                            </p>
+                            <div class="font-arabic text-right text-xs text-slate-700 bg-slate-100 p-4 rounded-xl leading-relaxed font-bold" dir="rtl">
+                                خط الربط. هو الخط لي يربط البنادم بالخدمة. يعني بلي هاد البنادم عندو الحق يدير هاد الخدمة. مفيهاش سهم، خط مستقيم برك.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-lg border border-slate-800 mb-10">
+                    <h3 class="font-black text-lg mb-4 flex items-center gap-2 text-purple-400"><i data-lucide="square-dashed"></i> La Frontière du Système (Subject Boundary)</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">C'est le grand rectangle qui délimite votre logiciel. Une règle absolue en UML : <strong>Les acteurs sont TOUJOURS à l'extérieur, les cas d'utilisation sont TOUJOURS à l'intérieur.</strong> Un acteur fait partie de l'environnement, pas de la programmation.</p>
+                    <div class="font-arabic text-right text-xs text-slate-400 border-t border-slate-700 pt-4" dir="rtl">
+                        المستطيل الكبير يمثل اللوغيسيال. لي زاكثور (Actors) دايما يترسمو برا، والخدمات (Use cases) لداخل. البنادم عمرو ما يكون جزء من الكود!
+                    </div>
+                </div>
+            `,
+            relations: `
+                <div class="mb-10 text-center">
+                    <h2 class="text-3xl font-black text-slate-800 uppercase tracking-tighter mb-2">Les Relations & Dépendances</h2>
+                    <p class="text-slate-500 font-medium">Comment les éléments interagissent et se complètent entre eux.</p>
+                </div>
+
+                <div class="space-y-8 mb-10">
+                    <!-- INCLUDE -->
+                    <div class="bg-white rounded-3xl border border-indigo-200 shadow-sm overflow-hidden flex flex-col md:flex-row">
+                        <div class="bg-indigo-600 p-6 md:w-1/3 flex flex-col justify-center items-center text-white text-center">
+                            <i data-lucide="link-2" size="40" class="mb-4 opacity-80"></i>
+                            <h3 class="font-black uppercase tracking-widest mb-2 text-lg">&lt;&lt;include&gt;&gt;</h3>
+                            <p class="text-xs font-medium text-indigo-200">Relation d'Inclusion (Obligatoire)</p>
+                        </div>
+                        <div class="p-8 md:w-2/3">
+                            <div class="flex justify-center mb-6 bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
+                                <svg width="100%" height="60" viewBox="0 0 300 60" class="max-w-md">
+                                    <defs>
+                                        <marker id="arrow-inc" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                            <path d="M0,0 L0,6 L9,3 z" fill="#4f46e5" />
+                                        </marker>
+                                    </defs>
+                                    <ellipse cx="60" cy="30" rx="55" ry="20" fill="white" stroke="#4f46e5" stroke-width="2"/>
+                                    <text x="60" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#312e81">Cas de Base (A)</text>
+                                    
+                                    <line x1="115" y1="30" x2="180" y2="30" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow-inc)"/>
+                                    <text x="148" y="20" text-anchor="middle" font-size="10" font-weight="bold" fill="#4f46e5">&lt;&lt;include&gt;&gt;</text>
+                                    
+                                    <ellipse cx="240" cy="30" rx="55" ry="20" fill="white" stroke="#4f46e5" stroke-width="2"/>
+                                    <text x="240" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#312e81">Cas Inclus (B)</text>
+                                </svg>
+                            </div>
+                            <h4 class="font-bold text-slate-800 mb-2">Explication Technique</h4>
+                            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                                Le cas A a <strong>absolument besoin</strong> du cas B pour fonctionner. C'est une dépendance stricte. La flèche pointillée part toujours du cas qui a besoin d'aide (A) vers le cas qui fournit l'aide (B).
+                            </p>
+                            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-3 rounded-r-xl mb-4">
+                                <strong class="text-indigo-800 text-xs block mb-1">Exemple classique :</strong>
+                                <span class="text-sm text-indigo-900 font-medium"><em>(Retirer de l'argent)</em> &nbsp; ----&lt;&lt;include&gt;&gt;----&gt; &nbsp; <em>(S'authentifier)</em></span>
+                            </div>
+                            <div class="font-arabic text-right text-xs text-indigo-700 leading-relaxed pt-3 border-t border-indigo-100 font-bold" dir="rtl">
+                                <strong>بالدارجة:</strong> علاقة حتمية. باش تكمل الخدمة A، لازم تدير الخدمة B بالسيف (السهم يروح لـ B). كيما باش تجبد دراهم لازم دير المودباس.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EXTEND -->
+                    <div class="bg-white rounded-3xl border border-pink-200 shadow-sm overflow-hidden flex flex-col md:flex-row">
+                        <div class="bg-pink-600 p-6 md:w-1/3 flex flex-col justify-center items-center text-white text-center">
+                            <i data-lucide="plus-circle" size="40" class="mb-4 opacity-80"></i>
+                            <h3 class="font-black uppercase tracking-widest mb-2 text-lg">&lt;&lt;extend&gt;&gt;</h3>
+                            <p class="text-xs font-medium text-pink-200">Relation d'Extension (Optionnelle)</p>
+                        </div>
+                        <div class="p-8 md:w-2/3">
+                            <div class="flex justify-center mb-6 bg-pink-50 p-6 rounded-2xl border border-pink-100">
+                                <svg width="100%" height="60" viewBox="0 0 300 60" class="max-w-md">
+                                    <defs>
+                                        <marker id="arrow-ext" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                            <path d="M0,0 L0,6 L9,3 z" fill="#db2777" />
+                                        </marker>
+                                    </defs>
+                                    <ellipse cx="60" cy="30" rx="55" ry="20" fill="white" stroke="#db2777" stroke-width="2"/>
+                                    <text x="60" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#831843">Cas de Base (A)</text>
+                                    
+                                    <line x1="180" y1="30" x2="115" y2="30" stroke="#db2777" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow-ext)"/>
+                                    <text x="148" y="20" text-anchor="middle" font-size="10" font-weight="bold" fill="#db2777">&lt;&lt;extend&gt;&gt;</text>
+                                    
+                                    <ellipse cx="240" cy="30" rx="55" ry="20" fill="white" stroke="#db2777" stroke-width="2"/>
+                                    <text x="240" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#831843">Cas Optionnel (B)</text>
+                                </svg>
+                            </div>
+                            <h4 class="font-bold text-slate-800 mb-2">Explication Technique</h4>
+                            <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                                Le cas B vient s'ajouter au cas A uniquement si une condition est remplie. Le cas A fonctionne très bien tout seul. <strong>Attention : la flèche part du cas optionnel (B) vers le cas de base (A).</strong>
+                            </p>
+                            <div class="bg-pink-50 border-l-4 border-pink-500 p-3 rounded-r-xl mb-4">
+                                <strong class="text-pink-800 text-xs block mb-1">Exemple classique :</strong>
+                                <span class="text-sm text-pink-900 font-medium"><em>(Demander Facture)</em> &nbsp; ----&lt;&lt;extend&gt;&gt;----&gt; &nbsp; <em>(Commander en ligne)</em></span>
+                            </div>
+                            <div class="font-arabic text-right text-xs text-pink-700 leading-relaxed pt-3 border-t border-pink-100 font-bold" dir="rtl">
+                                <strong>بالدارجة:</strong> علاقة اختيارية (Option). الخدمة B هي زيادة تقدر تندار وتقدر لالا. (السهم ينطلق من الزيادة ويروح للخدمة الأصلية).
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EXCLUDE WARNING -->
+                    <div class="bg-red-50 p-8 rounded-3xl border-2 border-red-200 text-red-900 flex flex-col md:flex-row gap-6 items-center md:items-start shadow-sm">
+                        <div class="bg-red-500 p-4 rounded-full text-white shadow-lg shrink-0">
+                            <i data-lucide="siren" size="32"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-black uppercase tracking-widest mb-2 text-red-700 text-xl">Le mythe du &lt;&lt;exclude&gt;&gt;</h4>
+                            <p class="text-sm leading-relaxed font-bold mb-3">Il est très fréquent d'entendre le terme <strong>&lt;&lt;exclude&gt;&gt;</strong> chez les étudiants pour exprimer qu'une action en annule ou en interdit une autre. <br><span class="text-red-600 uppercase text-lg underline">Ce stéréotype n'existe pas en UML !</span></p>
+                            <p class="text-sm leading-relaxed text-red-800/80 mb-4">En UML standard (OMG), si un cas d'utilisation ne doit pas se produire sous certaines conditions, on gère cela avec un <strong>&lt;&lt;extend&gt;&gt;</strong> soumis à condition, ou de préférence directement dans la documentation textuelle (Scénario d'exception). Ne dessinez jamais de flèche &lt;&lt;exclude&gt;&gt;.</p>
+                            <div class="font-arabic text-right text-sm text-red-800 mt-4 border-t border-red-200 pt-4 font-bold" dir="rtl">
+                                <strong>رد بالك بالدارجة:</strong> بزاف طلبة يغلطو ويستعملو كلمة &lt;&lt;exclude&gt;&gt; باش يقولو "هادي ما تندارش مع هادي". في القوانين الرسمية تاع UML هاد الكلمة ماكاش منها كامل! اذا حبيت تدير شرط المنع، استعمل &lt;&lt;extend&gt;&gt; بشرط، ولا اكتبها في السيناريو.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HERITAGE (Généralisation) -->
+                    <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="bg-emerald-600 p-4 text-white font-black text-center uppercase tracking-widest text-sm flex items-center justify-center gap-2">
+                            <i data-lucide="network"></i> La Généralisation (L'Héritage)
+                        </div>
+                        <div class="p-8 grid md:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <h4 class="font-bold text-slate-800 mb-3 text-lg">L'héritage entre Acteurs</h4>
+                                <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                                    Souvent oubliée, la généralisation permet de factoriser les droits. Un acteur Enfant hérite de <strong>tous les cas d'utilisation</strong> de l'acteur Parent, et peut en avoir des spécifiques. On utilise une flèche avec un triangle blanc pointant vers le parent.
+                                </p>
+                                <div class="bg-emerald-50 p-4 rounded-xl text-emerald-800 text-sm font-medium mb-4">
+                                    <strong>Exemple :</strong> Un <em>Administrateur</em> hérite de <em>Utilisateur</em>. Il peut se connecter (comme l'utilisateur), mais lui seul peut supprimer des comptes.
+                                </div>
+                                <div class="font-arabic text-right text-xs text-emerald-700 leading-relaxed font-bold" dir="rtl">
+                                    <strong>بالدارجة:</strong> الوراثة. الأدمين (الابن) يورث قاع الصلاحيات تاع المستعمل العادي (الأب)، ويزيد عليه صلاحيات سبيسيال خاصة بيه برك.
+                                </div>
+                            </div>
+                            <div class="flex justify-center bg-slate-50 p-8 rounded-2xl border border-slate-100 shadow-inner">
+                                <svg width="200" height="180" viewBox="0 0 200 180">
+                                    <defs>
+                                        <marker id="arrow-gen" markerWidth="12" markerHeight="12" refX="0" refY="6" orient="auto">
+                                            <polygon points="0,6 12,0 12,12" fill="white" stroke="#047857" stroke-width="1.5" />
+                                        </marker>
+                                    </defs>
+                                    <!-- Parent -->
+                                    <circle cx="100" cy="20" r="10" fill="none" stroke="#047857" stroke-width="2"/>
+                                    <line x1="100" y1="30" x2="100" y2="60" stroke="#047857" stroke-width="2"/>
+                                    <line x1="80" y1="40" x2="120" y2="40" stroke="#047857" stroke-width="2"/>
+                                    <line x1="100" y1="60" x2="85" y2="80" stroke="#047857" stroke-width="2"/>
+                                    <line x1="100" y1="60" x2="115" y2="80" stroke="#047857" stroke-width="2"/>
+                                    <text x="100" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#047857">Utilisateur</text>
+                                    
+                                    <!-- Child -->
+                                    <line x1="100" y1="130" x2="100" y2="105" stroke="#047857" stroke-width="2" marker-end="url(#arrow-gen)"/>
+                                    <circle cx="100" cy="140" r="8" fill="none" stroke="#047857" stroke-width="2"/>
+                                    <line x1="100" y1="148" x2="100" y2="165" stroke="#047857" stroke-width="2"/>
+                                    <line x1="85" y1="155" x2="115" y2="155" stroke="#047857" stroke-width="2"/>
+                                    <line x1="100" y1="165" x2="90" y2="180" stroke="#047857" stroke-width="2"/>
+                                    <line x1="100" y1="165" x2="110" y2="180" stroke="#047857" stroke-width="2"/>
+                                    <text x="140" y="155" text-anchor="start" font-size="12" font-weight="bold" fill="#047857">Admin</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            scenario: `
+                <div class="mb-10 text-center">
+                    <h2 class="text-3xl font-black text-slate-800 uppercase tracking-tighter mb-2">Le Scénario Textuel</h2>
+                    <p class="text-slate-500 font-medium">Un ovale ne suffit pas : la documentation d'un cas.</p>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-lg mb-8 relative overflow-hidden">
+                    <div class="absolute top-4 right-4 text-slate-100"><i data-lucide="file-text" size="100"></i></div>
+                    
+                    <p class="text-slate-600 mb-6 relative z-10 leading-relaxed">
+                        Le diagramme visuel n'est qu'un résumé. Pour que les développeurs puissent coder, chaque cas d'utilisation doit être accompagné d'une <strong>description textuelle détaillée</strong> (le scénario). Voici sa structure standard :
+                    </p>
+
+                    <div class="grid md:grid-cols-2 gap-6 relative z-10">
+                        <div class="space-y-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-indigo-700 text-sm mb-1 uppercase tracking-widest">1. Pré-conditions</h4>
+                                <p class="text-xs text-slate-600">L'état dans lequel doit être le système AVANT que le cas ne commence.</p>
+                                <div class="font-arabic text-right text-[10px] text-indigo-500 mt-2" dir="rtl">الشروط القبلية (واش لازم يتوفر باش تبدا).</div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-emerald-700 text-sm mb-1 uppercase tracking-widest">2. Scénario Nominal</h4>
+                                <p class="text-xs text-slate-600">Le cheminement idéal, étape par étape, où tout se passe bien.</p>
+                                <div class="font-arabic text-right text-[10px] text-emerald-500 mt-2" dir="rtl">السيناريو العادي والمثالي (كي تمشي الأمور مريقلة).</div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-orange-700 text-sm mb-1 uppercase tracking-widest">3. Scénarios Alternatifs / Exceptions</h4>
+                                <p class="text-xs text-slate-600">Que fait le système en cas d'erreur ou d'un choix différent de l'utilisateur ?</p>
+                                <div class="font-arabic text-right text-[10px] text-orange-500 mt-2" dir="rtl">الاستثناءات (واش يصرى كي يكون خطأ، مثلا المودباس غالط).</div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-pink-700 text-sm mb-1 uppercase tracking-widest">4. Post-conditions</h4>
+                                <p class="text-xs text-slate-600">L'état du système APRÈS la fin du cas d'utilisation.</p>
+                                <div class="font-arabic text-right text-[10px] text-pink-500 mt-2" dir="rtl">النتيجة النهائية بعد ما تكمل الخدمة.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="font-black text-slate-800 text-xl mb-4 flex items-center gap-2"><i data-lucide="check-square" class="text-green-500"></i> Exemple Concret : "Retirer de l'argent"</h3>
+                
+                <div class="bg-slate-900 text-slate-300 p-8 rounded-3xl font-mono text-sm shadow-xl">
+                    <div class="mb-4 pb-4 border-b border-slate-700">
+                        <strong class="text-white">Cas d'utilisation :</strong> Retirer de l'argent<br/>
+                        <strong class="text-white">Acteur principal :</strong> Client Bancaire
+                    </div>
+                    
+                    <strong class="text-indigo-400">Pré-conditions :</strong>
+                    <ul class="list-disc pl-5 mb-4 text-xs">
+                        <li>Le distributeur contient suffisamment de billets.</li>
+                        <li>Le réseau bancaire est connecté.</li>
+                    </ul>
+
+                    <strong class="text-emerald-400">Scénario Nominal :</strong>
+                    <ol class="list-decimal pl-5 mb-4 text-xs space-y-1">
+                        <li>Le client insère sa carte.</li>
+                        <li>Le système demande le code PIN.</li>
+                        <li>Le client saisit son code.</li>
+                        <li>Le système valide le code.</li>
+                        <li>Le système demande le montant.</li>
+                        <li>Le client saisit le montant.</li>
+                        <li>Le système vérifie le solde (solde suffisant).</li>
+                        <li>Le système délivre les billets et rend la carte.</li>
+                    </ol>
+
+                    <strong class="text-orange-400">Exceptions :</strong>
+                    <ul class="list-disc pl-5 mb-4 text-xs space-y-1">
+                        <li><em>A l'étape 4 :</em> Si le code est faux 3 fois, le système avale la carte et termine le cas.</li>
+                        <li><em>A l'étape 7 :</em> Si le solde est insuffisant, le système affiche un message de refus et retourne à l'étape 5.</li>
+                    </ul>
+
+                    <strong class="text-pink-400">Post-conditions :</strong>
+                    <ul class="list-disc pl-5 text-xs">
+                        <li>Le compte du client est débité.</li>
+                        <li>Une transaction est enregistrée dans la base de données.</li>
+                    </ul>
+                </div>
+            `
+        };
+
+        // --- MOTEUR DE RENDU ---
+        let activeId = 'intro';
+
+        function init() {
+            lucide.createIcons();
+            loadModule('intro');
+        }
+
+        function loadModule(id) {
+            activeId = id;
+            // Update Menu Styles
+            document.querySelectorAll('nav button').forEach(b => {
+                b.classList.remove('bg-slate-800', 'text-white', 'tab-active');
+                b.classList.add('text-slate-400');
+            });
+            const btn = document.getElementById(`btn-${id === 'exercices' ? 'exercises' : id}`);
+            if(btn) { 
+                btn.classList.remove('text-slate-400'); 
+                btn.classList.add('bg-slate-800', 'text-white', 'tab-active'); 
+            }
+            
+            // Reset portfolio button
+            const portBtn = document.getElementById('btn-portfolio');
+            if (portBtn) {
+                portBtn.classList.remove('bg-purple-600', 'text-white', 'border-purple-500');
+                portBtn.classList.add('bg-slate-900', 'text-slate-200', 'border-slate-700');
+            }
+
+            renderContent(id);
+        }
+
+        function showPortfolio() {
+            activeId = 'portfolio';
+            // Update Menu Styles
+            document.querySelectorAll('nav button').forEach(b => {
+                b.classList.remove('bg-slate-800', 'text-white', 'tab-active');
+                b.classList.add('text-slate-400');
+            });
+            const portBtn = document.getElementById('btn-portfolio');
+            if (portBtn) {
+                portBtn.classList.remove('bg-slate-900', 'text-slate-200', 'border-slate-700');
+                portBtn.classList.add('bg-purple-600', 'text-white', 'border-purple-500');
+            }
+
+            const area = document.getElementById('content-area');
+            document.getElementById('current-page-title').innerText = "Profil Professionnel & CV";
+            
+            area.innerHTML = `
+                <div class="max-w-4xl mx-auto fade-in pb-20">
+                    <!-- Hero Section -->
+                    <div class="bg-indigo-900 rounded-[3rem] p-12 text-center text-white relative overflow-hidden shadow-2xl mb-10">
+                        <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/circuit-board.png')]"></div>
+                        <div class="w-32 h-32 bg-white text-indigo-900 rounded-full flex items-center justify-center text-5xl font-black mx-auto mb-6 border-8 border-indigo-400/50 shadow-2xl relative z-10">HB</div>
+                        <h2 class="text-4xl font-black relative z-10 mb-2">${instructor.name}</h2>
+                        <p class="text-indigo-200 text-lg relative z-10 uppercase tracking-[0.2em] font-bold">${instructor.title}</p>
+                        <p class="text-indigo-300 mt-4 max-w-2xl mx-auto text-base leading-relaxed relative z-10 font-medium italic">"${instructor.bio}"</p>
+                    </div>
+
+                    <!-- Contact & Info Grid -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+                        <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm text-center flex flex-col items-center hover:border-indigo-300 transition-colors">
+                            <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-3"><i data-lucide="mail" size="28"></i></div>
+                            <h4 class="font-black text-slate-400 text-[10px] uppercase mb-1 tracking-widest">Email Officiel</h4>
+                            <p class="font-bold text-slate-800 text-[11px] break-all">${instructor.email}</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm text-center flex flex-col items-center hover:border-emerald-300 transition-colors">
+                            <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-3"><i data-lucide="phone" size="28"></i></div>
+                            <h4 class="font-black text-slate-400 text-[10px] uppercase mb-1 tracking-widest">WhatsApp</h4>
+                            <p class="font-bold text-slate-800 text-sm">${instructor.whatsapp}</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm text-center flex flex-col items-center hover:border-blue-300 transition-colors">
+                            <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-3"><i data-lucide="map-pin" size="28"></i></div>
+                            <h4 class="font-black text-slate-400 text-[10px] uppercase mb-1 tracking-widest">Localisation</h4>
+                            <p class="font-bold text-slate-800 text-sm">${instructor.location}</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm text-center flex flex-col items-center hover:border-amber-300 transition-colors">
+                            <div class="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-3"><i data-lucide="graduation-cap" size="28"></i></div>
+                            <h4 class="font-black text-slate-400 text-[10px] uppercase mb-1 tracking-widest">Formation</h4>
+                            <p class="font-bold text-slate-800 text-[11px] leading-tight">${instructor.education}</p>
+                        </div>
+                    </div>
+
+                    <!-- Experiences -->
+                    <div class="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-lg">
+                        <h3 class="font-black text-slate-800 text-2xl mb-8 flex items-center gap-4 uppercase tracking-tighter border-b border-slate-100 pb-4">
+                            <i data-lucide="briefcase" size="28" class="text-indigo-600"></i> Parcours Professionnel
+                        </h3>
+                        <div class="space-y-8 relative before:absolute before:left-2 before:top-2 before:bottom-2 before:w-1 before:bg-slate-100">
+                            ${instructor.experience.map(exp => `
+                                <div class="pl-10 relative">
+                                    <div class="absolute -left-1.5 top-1.5 w-6 h-6 bg-white border-4 border-indigo-500 rounded-full shadow-md z-10"></div>
+                                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-2">
+                                        <h5 class="font-black text-slate-800 text-lg">${exp.role}</h5>
+                                        <span class="text-[10px] font-black bg-indigo-50 text-indigo-600 px-4 py-2 rounded-full border border-indigo-100 uppercase tracking-widest whitespace-nowrap">${exp.date}</span>
+                                    </div>
+                                    <div class="text-indigo-600 font-bold text-sm mb-3 flex items-center gap-2"><i data-lucide="building-2" size="16"></i> ${exp.company}</div>
+                                    <p class="text-slate-500 leading-relaxed text-sm font-medium">${exp.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+            
+            // Fermer le menu sur mobile après le clic
+            if(window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('overlay').classList.add('hidden');
+            }
+        }
+
+        function renderContent(id) {
+            const area = document.getElementById('content-area');
+            let html = `<div class="max-w-4xl mx-auto fade-in pb-20">`;
+
+            if (id === 'exercices') {
+                document.getElementById('current-page-title').innerText = "20 Exercices d'Application (Corrigés)";
+                
+                html += `
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8 flex items-start gap-4">
+                    <div class="p-3 bg-purple-100 text-purple-600 rounded-xl"><i data-lucide="brain"></i></div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 mb-1">Méthodologie de résolution</h3>
+                        <p class="text-sm text-slate-600">Lisez l'énoncé. Identifiez d'abord les <strong>Acteurs</strong> (qui agit ?), puis repérez les <strong>Actions principales</strong> (les ovales). Ensuite, cherchez s'il y a des conditions obligatoires (<strong>include</strong>) ou des actions soumises à condition (<strong>extend</strong>).</p>
+                    </div>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-6">
+                    ${exercicesData.map(ex => `
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col group hover:shadow-md transition-shadow">
+                            <div class="bg-slate-50 px-6 py-3 border-b border-slate-100 flex items-center justify-between">
+                                <span class="font-black text-purple-700 text-xs uppercase tracking-widest">Cas n° ${ex.id}</span>
+                                <span class="text-[10px] font-bold text-slate-400"><i data-lucide="users" size="12" class="inline"></i> Use Case</span>
+                            </div>
+                            <div class="p-6 flex-1 flex flex-col">
+                                <h4 class="font-bold text-slate-800 text-lg mb-3">${ex.q}</h4>
+                                <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-1 font-medium">${ex.p}</p>
+                                <div class="font-arabic text-right text-xs text-indigo-500 font-bold border-t border-slate-100 pt-4 mb-4" dir="rtl">${ex.dz}</div>
+                                
+                                <details class="text-sm mt-auto">
+                                    <summary class="cursor-pointer font-black text-emerald-600 uppercase tracking-widest flex items-center gap-2 bg-emerald-50 px-4 py-2 rounded-lg hover:bg-emerald-100 transition-colors list-none select-none">
+                                        <i data-lucide="check-circle-2" size="16"></i> Voir la Correction
+                                    </summary>
+                                    <div class="mt-3 bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs leading-relaxed border border-slate-800 shadow-inner">
+                                        ${ex.s}
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>`;
+            } else {
+                html += sections[id];
+            }
+
+            html += `</div>`;
+            area.innerHTML = html;
+            area.scrollTop = 0;
+            lucide.createIcons();
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('overlay').classList.toggle('hidden');
+        }
+
+        function getSVG(type) {
+            const common = 'stroke-current fill-none stroke-[2]';
+            if(type === 'Actor') return `<svg width="40" height="60" viewBox="0 0 30 50" class="${common}"><circle cx="15" cy="8" r="6"/><line x1="15" y1="14" x2="15" y2="35"/><line x1="2" y1="20" x2="28" y2="20"/><line x1="15" y1="35" x2="5" y2="48"/><line x1="15" y1="35" x2="25" y2="48"/></svg>`;
+            if(type === 'UseCase') return `<svg width="100" height="50" viewBox="0 0 100 50" class="${common} fill-current opacity-20"><ellipse cx="50" cy="25" rx="45" ry="20"/></svg>`;
+            return '';
+        }
+
+        // Lancement
+        window.onload = init;
+    </script>
+</body>
+</html>
